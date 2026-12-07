@@ -1,0 +1,380 @@
+{
+  "date": "2026-12-07T11:00:43.965Z",
+  "browser": "Chromium (headless) via Playwright",
+  "total": 53,
+  "passed": 53,
+  "failed": 0,
+  "results": [
+    {
+      "group": "Phase 0 · Setup",
+      "name": "Welcome screen loads without errors",
+      "status": "pass",
+      "ms": 88,
+      "detail": ""
+    },
+    {
+      "group": "Phase 0 · Setup",
+      "name": "Hero replay animates the sample layer",
+      "status": "pass",
+      "ms": 715,
+      "detail": "amber pixels 2848 then 4852"
+    },
+    {
+      "group": "Phase 1 · Parser",
+      "name": "Upload the hand-written test file through the file picker",
+      "status": "pass",
+      "ms": 100,
+      "detail": "layers: 3"
+    },
+    {
+      "group": "Phase 1 · Parser",
+      "name": "Gap sample is parsed in a Web Worker (page stays responsive)",
+      "status": "pass",
+      "ms": 894,
+      "detail": "300 layers, worker=true"
+    },
+    {
+      "group": "Phase 2 · Viewer",
+      "name": "Solid extrusion and dashed travel lines are drawn",
+      "status": "pass",
+      "ms": 180,
+      "detail": "amber px 28644, travel px 77"
+    },
+    {
+      "group": "Phase 2 · Viewer",
+      "name": "Turning off travel moves hides the dashed lines",
+      "status": "pass",
+      "ms": 101,
+      "detail": ""
+    },
+    {
+      "group": "Phase 2 · Viewer",
+      "name": "Layer buttons, slider, number box and arrow keys change layer",
+      "status": "pass",
+      "ms": 192,
+      "detail": ""
+    },
+    {
+      "group": "Phase 2 · Viewer",
+      "name": "Zoom buttons, mouse wheel, drag-to-pan and fit",
+      "status": "pass",
+      "ms": 306,
+      "detail": ""
+    },
+    {
+      "group": "Phase 3 · Defect height",
+      "name": "Entering 10 mm opens layer 50 and explains it is approximate",
+      "status": "pass",
+      "ms": 60,
+      "detail": "Opened layer 50 (Z 10.00 mm), which covers 9.80–10.00 mm. Hand measurements and first-layer squish make this approximate, so also check layers 48–52."
+    },
+    {
+      "group": "Phase 3 · Defect height",
+      "name": "Heights above the print open the top layer with a clear message",
+      "status": "pass",
+      "ms": 67,
+      "detail": ""
+    },
+    {
+      "group": "Phase 3 · Compare",
+      "name": "Overlay on the gap file finds missing wall at the front",
+      "status": "pass",
+      "ms": 170,
+      "detail": "41.2 mm of path from layer 45 is missing in this layer, at the front of the part."
+    },
+    {
+      "group": "Phase 3 · Compare",
+      "name": "Side by side shows layers 48 to 52 and opens one on click",
+      "status": "pass",
+      "ms": 341,
+      "detail": "Layer 48 · Z 9.60 | Layer 49 · Z 9.80 | Layer 50 · Z 10.00 | Layer 51 · Z 10.20 | Layer 52 · Z 10.40"
+    },
+    {
+      "group": "Phase 4 · Inspect",
+      "name": "Clicking a line shows its G-code line and a plain-English explanation",
+      "status": "pass",
+      "ms": 97,
+      "detail": "line 20029: G1 X127.501 Y85.912 E0.05833"
+    },
+    {
+      "group": "Phase 4 · Inspect",
+      "name": "Previous / next move buttons walk through the layer in order",
+      "status": "pass",
+      "ms": 79,
+      "detail": ""
+    },
+    {
+      "group": "Phase 4 · Inspect",
+      "name": "The travel move across the gap is identified as \"no plastic\"",
+      "status": "pass",
+      "ms": 96,
+      "detail": "Travel move: go from X102.29 Y81.24 to X103.81 Y80.88 at 150 mm/s without pushing filament. No plastic is meant to be laid here, though a little can ooze or string."
+    },
+    {
+      "group": "Phase 4 · Replay",
+      "name": "Replay plays the layer move by move and can be paused",
+      "status": "pass",
+      "ms": 992,
+      "detail": "reached move 23 of 363 after 0.6 s"
+    },
+    {
+      "group": "Phase 5 · Investigate",
+      "name": "\"Yes\" shows the model/slicer checklist with careful wording",
+      "status": "pass",
+      "ms": 108,
+      "detail": ""
+    },
+    {
+      "group": "Phase 5 · Investigate",
+      "name": "\"No\" shows the physical-evidence checklist",
+      "status": "pass",
+      "ms": 191,
+      "detail": ""
+    },
+    {
+      "group": "Phase 5 · Report",
+      "name": "Markdown report downloads with layer, answer, checklist and notes",
+      "status": "pass",
+      "ms": 49,
+      "detail": "pencil-holder-gap-report.md, 1873 chars"
+    },
+    {
+      "group": "Phase 5 · Report",
+      "name": "Layer image downloads as a PNG",
+      "status": "pass",
+      "ms": 61,
+      "detail": "pencil-holder-gap-layer-50.png, 59 KB"
+    },
+    {
+      "group": "Phase 5 · Report",
+      "name": "Print / save as PDF builds a printable report",
+      "status": "pass",
+      "ms": 322,
+      "detail": "PDF 109 KB"
+    },
+    {
+      "group": "Phase 5 · Compare",
+      "name": "Normal file: overlay reports a continuous wall at 10 mm",
+      "status": "pass",
+      "ms": 912,
+      "detail": "The planned path matches layer 45. Nothing is missing here compared with that layer."
+    },
+    {
+      "group": "Phase 6 · Polish",
+      "name": "\"What it can show\" dialog states the limits clearly",
+      "status": "pass",
+      "ms": 134,
+      "detail": ""
+    },
+    {
+      "group": "Phase 6 · Polish",
+      "name": "Guided tour runs through all 6 steps",
+      "status": "pass",
+      "ms": 1383,
+      "detail": "A pencil holder with a gap → The planned path for that layer → Compare with a healthy layer → See the instruction behind a move → Decide what to check next → Now the normal file"
+    },
+    {
+      "group": "Phase 6 · Robustness",
+      "name": "A file with no printing moves shows a clear error",
+      "status": "pass",
+      "ms": 83,
+      "detail": "No printing moves were found in empty.gcode. Check that it is a sliced G-code file."
+    },
+    {
+      "group": "Phase 6 · Robustness",
+      "name": "No JavaScript errors during the desktop session",
+      "status": "pass",
+      "ms": 0,
+      "detail": ""
+    },
+    {
+      "group": "Performance",
+      "name": "A 30 MB file parses in the background while the page keeps drawing",
+      "status": "pass",
+      "ms": 4835,
+      "detail": "30.1 MB, 600 layers in 2.9 s; 101 frames drawn during load, longest frame 1183 ms"
+    },
+    {
+      "group": "Offline",
+      "name": "Opening index.html directly from disk works (falls back from the Web Worker)",
+      "status": "pass",
+      "ms": 1264,
+      "detail": "layers 300, opened layer 50"
+    },
+    {
+      "group": "Responsive · Phone (390×844)",
+      "name": "Welcome screen fits the width; upload and samples are reachable",
+      "status": "pass",
+      "ms": 114,
+      "detail": ""
+    },
+    {
+      "group": "Responsive · Phone (390×844)",
+      "name": "Workspace fits the width and the layer canvas is large enough",
+      "status": "pass",
+      "ms": 1153,
+      "detail": "canvas 370×523"
+    },
+    {
+      "group": "Responsive · Phone (390×844)",
+      "name": "Tapping a line shows the instruction card over the canvas",
+      "status": "pass",
+      "ms": 307,
+      "detail": "G1 X129.923 Y87.873 E0.05833"
+    },
+    {
+      "group": "Responsive · Phone (390×844)",
+      "name": "Side-by-side and overlay modes fit on screen",
+      "status": "pass",
+      "ms": 1354,
+      "detail": ""
+    },
+    {
+      "group": "Responsive · Phone (390×844)",
+      "name": "Tour card stays inside the screen",
+      "status": "pass",
+      "ms": 106,
+      "detail": ""
+    },
+    {
+      "group": "Responsive · Phone (390×844)",
+      "name": "No JavaScript errors",
+      "status": "pass",
+      "ms": 1,
+      "detail": ""
+    },
+    {
+      "group": "Responsive · Small phone (360×640)",
+      "name": "Welcome screen fits the width; upload and samples are reachable",
+      "status": "pass",
+      "ms": 115,
+      "detail": ""
+    },
+    {
+      "group": "Responsive · Small phone (360×640)",
+      "name": "Workspace fits the width and the layer canvas is large enough",
+      "status": "pass",
+      "ms": 1110,
+      "detail": "canvas 340×397"
+    },
+    {
+      "group": "Responsive · Small phone (360×640)",
+      "name": "Tapping a line shows the instruction card over the canvas",
+      "status": "pass",
+      "ms": 1184,
+      "detail": "G1 X129.923 Y87.873 E0.05833"
+    },
+    {
+      "group": "Responsive · Small phone (360×640)",
+      "name": "Side-by-side and overlay modes fit on screen",
+      "status": "pass",
+      "ms": 1344,
+      "detail": ""
+    },
+    {
+      "group": "Responsive · Small phone (360×640)",
+      "name": "Tour card stays inside the screen",
+      "status": "pass",
+      "ms": 107,
+      "detail": ""
+    },
+    {
+      "group": "Responsive · Small phone (360×640)",
+      "name": "No JavaScript errors",
+      "status": "pass",
+      "ms": 0,
+      "detail": ""
+    },
+    {
+      "group": "Responsive · Tablet (768×1024)",
+      "name": "Welcome screen fits the width; upload and samples are reachable",
+      "status": "pass",
+      "ms": 147,
+      "detail": ""
+    },
+    {
+      "group": "Responsive · Tablet (768×1024)",
+      "name": "Workspace fits the width and the layer canvas is large enough",
+      "status": "pass",
+      "ms": 1586,
+      "detail": "canvas 748×635"
+    },
+    {
+      "group": "Responsive · Tablet (768×1024)",
+      "name": "Tapping a line shows the instruction card over the canvas",
+      "status": "pass",
+      "ms": 299,
+      "detail": "G1 X129.923 Y87.873 E0.05833"
+    },
+    {
+      "group": "Responsive · Tablet (768×1024)",
+      "name": "Side-by-side and overlay modes fit on screen",
+      "status": "pass",
+      "ms": 1331,
+      "detail": ""
+    },
+    {
+      "group": "Responsive · Tablet (768×1024)",
+      "name": "Tour card stays inside the screen",
+      "status": "pass",
+      "ms": 103,
+      "detail": ""
+    },
+    {
+      "group": "Responsive · Tablet (768×1024)",
+      "name": "No JavaScript errors",
+      "status": "pass",
+      "ms": 0,
+      "detail": ""
+    },
+    {
+      "group": "Responsive · Laptop (1280×720)",
+      "name": "Welcome screen fits the width; upload and samples are reachable",
+      "status": "pass",
+      "ms": 144,
+      "detail": ""
+    },
+    {
+      "group": "Responsive · Laptop (1280×720)",
+      "name": "Workspace fits the width and the layer canvas is large enough",
+      "status": "pass",
+      "ms": 1599,
+      "detail": "canvas 626×561"
+    },
+    {
+      "group": "Responsive · Laptop (1280×720)",
+      "name": "No JavaScript errors",
+      "status": "pass",
+      "ms": 0,
+      "detail": ""
+    },
+    {
+      "group": "Responsive · Large desktop (1920×1080)",
+      "name": "Welcome screen fits the width; upload and samples are reachable",
+      "status": "pass",
+      "ms": 129,
+      "detail": ""
+    },
+    {
+      "group": "Responsive · Large desktop (1920×1080)",
+      "name": "Workspace fits the width and the layer canvas is large enough",
+      "status": "pass",
+      "ms": 1235,
+      "detail": "canvas 1266×941"
+    },
+    {
+      "group": "Responsive · Large desktop (1920×1080)",
+      "name": "No JavaScript errors",
+      "status": "pass",
+      "ms": 0,
+      "detail": ""
+    },
+    {
+      "group": "Accessibility",
+      "name": "Keyboard: tab order reaches upload, samples and workspace controls; focus is visible",
+      "status": "pass",
+      "ms": 690,
+      "detail": "tab stops: skip-link, brand-home, btn-tour, btn-about, dropzone, gap, normal, squares"
+    }
+  ]
+}

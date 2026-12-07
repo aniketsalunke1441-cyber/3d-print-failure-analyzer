@@ -1,0 +1,50 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Serve app",
+      "type": "shell",
+      "command": "node tools/serve.js 8080",
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "serve",
+        "pattern": { "regexp": "^__never__$" },
+        "background": { "activesBegin": true, "beginsPattern": "^Serving", "endsPattern": "^Serving" }
+      },
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "Run parser unit tests",
+      "type": "shell",
+      "command": "npm test",
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Run browser (UI) tests",
+      "type": "shell",
+      "command": "npm run test:ui",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Run all tests and write TEST_REPORT.md",
+      "type": "shell",
+      "command": "npm run test:all",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Regenerate sample G-code files",
+      "type": "shell",
+      "command": "npm run samples",
+      "problemMatcher": []
+    },
+    {
+      "label": "Install test tools (first time only)",
+      "type": "shell",
+      "command": "npm install && npx playwright install chromium",
+      "problemMatcher": []
+    }
+  ]
+}

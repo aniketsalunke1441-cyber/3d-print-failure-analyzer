@@ -1,0 +1,21 @@
+{
+  "liveServer.settings.root": "/",
+  "liveServer.settings.port": 5500,
+  "liveServer.settings.donotShowInfoMsg": true,
+  "files.associations": {
+    "*.gcode": "plaintext",
+    "*.gco": "plaintext"
+  },
+  "files.exclude": {
+    "**/node_modules": true
+  },
+  "search.exclude": {
+    "samples/*.gcode": true,
+    "test-report/**": true
+  },
+  "editor.tabSize": 2,
+  "editor.formatOnSave": false,
+  "[javascript]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+  "[css]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+  "[html]": { "editor.defaultFormatter": "esbenp.prettier-vscode" }
+}

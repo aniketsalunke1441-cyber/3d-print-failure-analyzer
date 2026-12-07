@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3D Print Failure Analyzer</title>
+  <meta name="description" content="Replay the planned nozzle path of any G-code layer to check whether a print defect was in the file or happened during printing.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231f2a33'/%3E%3Cpath d='M6 22h20M6 17h8m4 0h8M6 12h20' stroke='%23ffb000' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <button class="brand" id="brand-home" type="button" aria-label="Back to start">
+      <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#1f2a33"/><path d="M6 22h20M6 17h8m4 0h8M6 12h20" stroke="#ffb000" stroke-width="3" stroke-linecap="round"/></svg>
+      <span>Print Failure Analyzer</span>
+    </button>
+    <nav class="topnav" aria-label="Main">
+      <button type="button" class="btn ghost" id="btn-tour"><span class="lg">Take the tour</span><span class="sm">Tour</span></button>
+      <button type="button" class="btn ghost" id="btn-about"><span class="lg">What it can show</span><span class="sm">About</span></button>
+      <label class="btn ghost hide-on-welcome" id="btn-open-label">
+        <span class="lg">Open file</span><span class="sm">Open</span>
+        <input type="file" id="file-input-top" accept=".gcode,.gco,.g,.nc,.txt" hidden>
+      </label>
+    </nav>
+  </header>
+
+  <main id="main">
+    <!-- ===================== Welcome ===================== -->
+    <section id="welcome" class="welcome" aria-labelledby="welcome-title">
+      <div class="welcome-copy">
+        <h1 id="welcome-title">Was the gap in the file, or did it happen on the printer?</h1>
+        <p class="lede">Upload the G-code you printed and type the height of the defect. The app opens that layer and replays the path the nozzle was told to follow, so you can see whether the instructions themselves left a gap.</p>
+
+        <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-describedby="drop-hint">
+          <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div>
+            <strong>Drop a G-code file here</strong> or <span class="linklike">choose one</span>
+            <div id="drop-hint" class="muted small">.gcode, .gco or .g files from Cura, PrusaSlicer, OrcaSlicer and others. The file stays on your computer.</div>
+          </div>
+          <input type="file" id="file-input" accept=".gcode,.gco,.g,.nc,.txt" hidden>
+        </div>
+
+        <div class="samples">
+          <p class="muted">No printer? Try a sample pencil holder.</p>
+          <div class="sample-buttons">
+            <button type="button" class="btn sample" data-sample="gap">
+              <span class="sample-title">Pencil holder with a gap</span>
+              <span class="sample-sub">The file itself skips the front wall near 10 mm</span>
+            </button>
+            <button type="button" class="btn sample" data-sample="normal">
+              <span class="sample-title">Normal pencil holder</span>
+              <span class="sample-sub">Continuous walls, for comparison</span>
+            </button>
+            <button type="button" class="btn sample" data-sample="squares">
+              <span class="sample-title">Three test squares</span>
+              <span class="sample-sub">A tiny hand-written file</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <figure class="welcome-demo" aria-label="Animated preview of a layer being replayed">
+        <canvas id="hero-canvas"></canvas>
+        <figcaption>
+          <span class="key"><i class="swatch solid"></i>Plastic is laid</span>
+          <span class="key"><i class="swatch dashed"></i>Nozzle travels, no plastic</span>
+          <span class="muted small">Layer 50 of the sample, Z 10.0 mm</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- ===================== Loading ===================== -->
+    <div id="loading" class="loading" hidden role="status" aria-live="polite">
+      <div class="loading-card">
+        <p id="loading-text">Reading file…</p>
+        <div class="progress"><div id="progress-bar"></div></div>
+        <p class="muted small" id="loading-sub">Parsing runs in the background, so the page stays responsive.</p>
+      </div>
+    </div>
+
+    <!-- ===================== Workspace ===================== -->
+    <section id="workspace" class="workspace" hidden aria-label="Layer analysis workspace">
+      <!-- Left: controls -->
+      <aside class="controls" aria-label="Controls">
+        <div class="panel file-panel">
+          <h2 class="file-name" id="file-name">file.gcode</h2>
+          <dl class="facts" id="file-facts"></dl>
+          <div id="file-warnings" class="warnings"></div>
+        </div>
+
+        <div class="panel" id="height-panel">
+          <h3><label for="defect-height">Where is the defect?</label></h3>
+          <form id="height-form" class="inline-form">
+            <div class="input-unit">
+              <input type="number" id="defect-height" min="0" step="any" inputmode="decimal" placeholder="10" required aria-describedby="height-result">
+              <span>mm above the bed</span>
+            </div>
+            <button type="submit" class="btn primary">Open layer</button>
+          </form>
+          <p id="height-result" class="hint" aria-live="polite">Measure from the bottom of the print to the defect.</p>
+        </div>
+
+        <div class="panel" id="layer-panel">
+          <h3>Layer</h3>
+          <div class="layer-nav">
+            <button type="button" class="btn icon" id="layer-prev" aria-label="Previous layer" title="Previous layer (←)">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m15 6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <label class="layer-number">
+              <span class="sr-only">Layer number</span>
+              <input type="number" id="layer-input" min="1" value="1">
+              <span class="muted" id="layer-total">of 1</span>
+            </label>
+            <button type="button" class="btn icon" id="layer-next" aria-label="Next layer" title="Next layer (→)">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+          <input type="range" id="layer-slider" min="0" max="0" value="0" aria-label="Layer slider">
+          <dl class="facts" id="layer-facts"></dl>
+        </div>
+
+        <div class="panel" id="mode-panel">
+          <h3 id="mode-label">Compare layers</h3>
+          <div class="segmented" role="radiogroup" aria-labelledby="mode-label">
+            <button type="button" role="radio" aria-checked="true" data-mode="single">One layer</button>
+            <button type="button" role="radio" aria-checked="false" data-mode="side">Side by side</button>
+            <button type="button" role="radio" aria-checked="false" data-mode="overlay">Overlay</button>
+          </div>
+          <div id="overlay-options" class="sub-options" hidden>
+            <label for="ref-select">Compare with</label>
+            <select id="ref-select">
+              <option value="-5">5 layers below</option>
+              <option value="-2">2 layers below</option>
+              <option value="-1" selected>Layer below</option>
+              <option value="1">Layer above</option>
+              <option value="2">2 layers above</option>
+              <option value="5">5 layers above</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="panel" id="display-panel">
+          <h3>Show</h3>
+          <label class="check"><input type="checkbox" id="opt-travel" checked> Travel moves (dashed)</label>
+          <label class="check"><input type="checkbox" id="opt-retract" checked> Retractions (red dots)</label>
+          <label class="check"><input type="checkbox" id="opt-ghost"> Faint outline of the layer below</label>
+        </div>
+
+        <div class="panel" id="replay-panel">
+          <h3>Replay this layer</h3>
+          <div class="replay">
+            <button type="button" class="btn icon" id="replay-play" aria-label="Play replay">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" class="ico-play"><path d="M7 5v14l12-7z" fill="currentColor"/></svg>
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" class="ico-pause"><path d="M7 5h4v14H7zm6 0h4v14h-4z" fill="currentColor"/></svg>
+            </button>
+            <input type="range" id="replay-slider" min="0" max="0" value="0" aria-label="Replay position">
+            <select id="replay-speed" aria-label="Replay speed">
+              <option value="1">1×</option>
+              <option value="4" selected>4×</option>
+              <option value="16">16×</option>
+            </select>
+          </div>
+          <p class="hint" id="replay-status">Shows the moves in the order the printer receives them.</p>
+        </div>
+      </aside>
+
+      <!-- Centre: canvas -->
+      <div class="stage">
+        <div class="stage-bar">
+          <div class="stage-title" id="stage-title" aria-live="polite">Layer 1</div>
+          <div class="legend" id="legend">
+            <span class="key"><i class="swatch solid"></i>Plastic is laid</span>
+            <span class="key"><i class="swatch dashed"></i>Travel, no plastic</span>
+            <span class="key"><i class="swatch dot"></i>Retraction</span>
+          </div>
+          <div class="legend" id="legend-overlay" hidden>
+            <span class="key"><i class="swatch common"></i>In both layers</span>
+            <span class="key"><i class="swatch missing"></i>Missing in this layer</span>
+            <span class="key"><i class="swatch added"></i>Only in this layer</span>
+          </div>
+        </div>
+        <div class="canvas-wrap" id="canvas-wrap">
+          <canvas id="main-canvas" tabindex="0" aria-label="Planned toolpath of the current layer. Click or tap a line to inspect it."></canvas>
+          <div class="zoom-controls">
+            <button type="button" class="btn icon" id="zoom-in" aria-label="Zoom in" title="Zoom in (+)">+</button>
+            <button type="button" class="btn icon" id="zoom-out" aria-label="Zoom out" title="Zoom out (−)">−</button>
+            <button type="button" class="btn icon" id="zoom-fit" aria-label="Fit to view" title="Fit (0)">
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+          <div class="diff-banner" id="diff-banner" hidden aria-live="polite"></div>
+          <div class="tap-card" id="tap-card" hidden>
+            <div><strong id="tap-type"></strong> <span class="muted">line <span id="tap-line"></span></span></div>
+            <code id="tap-raw"></code>
+            <button type="button" class="btn tiny" id="tap-more">Details</button>
+          </div>
+        </div>
+        <div class="side-grid" id="side-grid" hidden></div>
+        <p class="stage-help muted small">Drag to pan, scroll or pinch to zoom, click a line to see its instruction. Keys: ← → change layer, + − zoom, 0 fit.</p>
+      </div>
+
+      <!-- Right: inspect + investigate -->
+      <aside class="side" aria-label="Details">
+        <div class="tabs" role="tablist">
+          <button type="button" role="tab" id="tab-inspect" aria-controls="pane-inspect" aria-selected="true">Inspect a move</button>
+          <button type="button" role="tab" id="tab-guide" aria-controls="pane-guide" aria-selected="false">Investigate</button>
+        </div>
+
+        <div id="pane-inspect" role="tabpanel" aria-labelledby="tab-inspect" class="pane">
+          <div id="inspect-empty" class="empty">
+            <p><strong>Click any line on the layer</strong> to see the G-code instruction behind it.</p>
+            <p class="muted small">Solid lines are where plastic was meant to go. Dashed lines are moves without plastic.</p>
+          </div>
+          <div id="inspect-detail" hidden>
+            <div class="move-type" id="move-type"></div>
+            <p id="move-explain" class="explain"></p>
+            <div class="code-block">
+              <div class="code-head"><span>Line <span id="move-line"></span></span><button type="button" class="btn tiny" id="copy-line">Copy</button></div>
+              <pre><code id="move-raw"></code></pre>
+            </div>
+            <dl class="facts" id="move-facts"></dl>
+            <div class="move-steps">
+              <button type="button" class="btn" id="move-prev">Previous move</button>
+              <button type="button" class="btn" id="move-next">Next move</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="pane-guide" role="tabpanel" aria-labelledby="tab-guide" class="pane" hidden>
+          <form id="guide-form" onsubmit="return false">
+            <label class="field">
+              <span>What does the defect look like?</span>
+              <input type="text" id="g-desc" placeholder="e.g. gap in the front wall">
+            </label>
+            <label class="field">
+              <span>Where on the print?</span>
+              <select id="g-where">
+                <option value="">Choose…</option>
+                <option>Front</option><option>Back</option><option>Left side</option><option>Right side</option>
+                <option>All the way around</option><option>Top surface</option><option>Not sure</option>
+              </select>
+            </label>
+
+            <fieldset class="question">
+              <legend>Does the file show the gap at this spot?</legend>
+              <p class="muted small">Look at the layer around the defect height. Use the overlay to spot path that is missing compared with nearby layers.</p>
+              <div class="answer-row">
+                <label class="answer"><input type="radio" name="g-answer" value="yes"><span>Yes, the path has a gap</span></label>
+                <label class="answer"><input type="radio" name="g-answer" value="no"><span>No, the wall is continuous</span></label>
+                <label class="answer"><input type="radio" name="g-answer" value="unsure"><span>Not sure</span></label>
+              </div>
+            </fieldset>
+
+            <div id="g-auto" class="auto-note" hidden></div>
+            <div id="g-checklist" class="checklist" hidden></div>
+
+            <label class="field">
+              <span>Notes</span>
+              <textarea id="g-notes" rows="4" placeholder="What you measured, settings you checked, what you plan to try next"></textarea>
+            </label>
+
+            <div class="export">
+              <button type="button" class="btn primary" id="export-md">Download report (.md)</button>
+              <button type="button" class="btn" id="export-png">Download layer image</button>
+              <button type="button" class="btn" id="export-pdf">Print or save as PDF</button>
+            </div>
+            <p class="muted small">The report records what the file instructed. It is a starting point for finding the cause, not a diagnosis.</p>
+          </form>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <!-- ===================== About dialog ===================== -->
+  <dialog id="about" aria-labelledby="about-title">
+    <div class="dialog-body">
+      <h2 id="about-title">What this tool can and can't show</h2>
+      <p>G-code is the list of instructions a slicer writes for the printer: move here, push this much filament, travel there. This app reads that list and draws it, one layer at a time.</p>
+      <h3>It can show</h3>
+      <ul>
+        <li>Where the file told the nozzle to lay plastic, and where it only travelled.</li>
+        <li>Whether a gap, thin spot or odd path is already in the instructions.</li>
+        <li>The exact line of G-code behind any move, in plain English.</li>
+        <li>How a layer differs from the layers around it.</li>
+      </ul>
+      <h3>It can't show</h3>
+      <ul>
+        <li>What the printer physically did. Clogs, under-extrusion, tangled filament, layer shifts and cooling problems happen during printing and never appear in the file.</li>
+        <li>Your model's original shape. If the slicer dropped a thin feature, the file won't mention it; compare with the model in your slicer.</li>
+        <li>Firmware behaviour such as pressure advance or linear advance.</li>
+      </ul>
+      <p>So the app narrows the search. If the path has the gap, look at the model and slicer settings. If the path is continuous, the cause happened on the printer, and you need evidence from the real print.</p>
+      <p class="muted small">Everything runs in your browser. Files are never uploaded anywhere. The sample pencil holders are synthetic G-code made for demonstration.</p>
+      <form method="dialog"><button class="btn primary" value="close">Close</button></form>
+    </div>
+  </dialog>
+
+  <!-- ===================== Tour ===================== -->
+  <div id="tour" class="tour" hidden role="dialog" aria-live="polite" aria-labelledby="tour-title">
+    <div class="tour-head">
+      <span id="tour-step" class="muted small"></span>
+      <button type="button" class="btn tiny" id="tour-close" aria-label="End tour">End tour</button>
+    </div>
+    <h2 id="tour-title"></h2>
+    <p id="tour-text"></p>
+    <div class="tour-actions">
+      <button type="button" class="btn" id="tour-back">Back</button>
+      <button type="button" class="btn primary" id="tour-next">Next</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Printable report (filled in before printing) -->
+  <section id="print-report" class="print-report" aria-hidden="true"></section>
+
+  <script src="js/gcode-parser.js"></script>
+  <script src="js/sample-generator.js"></script>
+  <script src="js/compare.js"></script>
+  <script src="js/viewer.js"></script>
+  <script src="js/guide.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

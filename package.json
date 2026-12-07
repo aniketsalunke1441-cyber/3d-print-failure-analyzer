@@ -1,0 +1,20 @@
+{
+  "name": "3d-print-failure-analyzer",
+  "version": "1.0.0",
+  "description": "Replay the planned nozzle path of a G-code layer to check whether a print defect was in the file or happened on the printer.",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "start": "node tools/serve.js 8080",
+    "samples": "node tools/generate-samples.js",
+    "test": "node --test tests/parser.test.js",
+    "test:ui": "node tests/ui.test.js",
+    "test:all": "node tools/run-all-tests.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

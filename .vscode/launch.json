@@ -1,0 +1,37 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Open app in Chrome (debug)",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost:8080",
+      "webRoot": "${workspaceFolder}",
+      "preLaunchTask": "Serve app"
+    },
+    {
+      "name": "Open app in Edge (debug)",
+      "type": "msedge",
+      "request": "launch",
+      "url": "http://localhost:8080",
+      "webRoot": "${workspaceFolder}",
+      "preLaunchTask": "Serve app"
+    },
+    {
+      "name": "Debug parser unit tests",
+      "type": "node",
+      "request": "launch",
+      "runtimeArgs": ["--test", "tests/parser.test.js"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Debug UI tests",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/tests/ui.test.js",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    }
+  ]
+}
